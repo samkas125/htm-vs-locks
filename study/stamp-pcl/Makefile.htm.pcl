@@ -1,0 +1,13 @@
+# Per-cluster-lock kmeans for HTM.
+# Usage: make -f Makefile.htm.pcl ARCH=x86_64   (builds kmeans.<ARCH>.htm.pcl)
+
+include ../common/Defines.common.mk
+include ./Defines.common.mk
+
+SUFFIX=.htm.pcl
+HANDLER = empty
+
+# swap normal.c
+SRCS := $(filter-out normal.c,$(SRCS)) normal_pcl.c
+
+include ../common/Makefile.htm.common
