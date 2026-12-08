@@ -20,7 +20,30 @@ not modify gem5, the coherence protocol or the artifact's scripts.
 | `scripts/make_appendix.py` | Appendix tables, into `appendix/` |
 | `scripts/timeline_facts.py` | Facts from the visualizer traces |
 | `scripts/cmp.py` | Checks PCL kmeans output against the sequential build |
+| `scripts/names.py` | Report names for the design ids |
 | `data/` | `validation.csv`, `results_all.csv`, visualizer traces |
+
+## Design names
+
+The report and figures use readable names. The code, configs and CSVs use the
+short ids (`scripts/names.py` maps them).
+
+| Id | Name in report |
+|---|---|
+| `SEQ` | SEQ (sequential) |
+| `SGL` | SGL (single global lock) |
+| `GL` | GL (lock via HTM fallback) |
+| `PCL` | PCL (per-cluster locks) |
+| `HTM` | HTM (requester-wins) |
+| `RS` | HTM (requester-stalls) |
+| `CHATS` | HTM (forwarding) |
+| `CHATS_NOFWD` | HTM (forwarding, fwd off) |
+| `CHATS_NOPRIO` | HTM (forwarding, no priority) |
+| `CHATS_R6` | HTM (forwarding, 6 retries) |
+| `STRICT` | HTM (strict tracking) |
+| `OVF1` | HTM (overflow tracking) |
+| `HTM_L1S` | HTM (requester-wins), 128 KiB L1 |
+| `OVF1_L1S` | HTM (overflow tracking), 128 KiB L1 |
 
 ## Running
 

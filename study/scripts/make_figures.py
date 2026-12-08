@@ -19,6 +19,8 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
+from names import DESIGN_NAMES
+
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 RESULTS_CSV = PROJECT_DIR / "data/results_all.csv"
 VISUALIZER_DIR = PROJECT_DIR / "data/visualizer"
@@ -29,9 +31,6 @@ COLORS = {"HTM": "#257de0", "RS": "#f47230", "CHATS": "#00b894", "PCL": "#6a4ce2
           "SGL": "#555555", "GL": "#a8a8a8", "CHATS_NOFWD": "#008a17",
           "CHATS_NOPRIO": "#ee7fac", "CHATS_R6": "#f2a600", "STRICT": "#008a17",
           "OVF1": "#ec4647", "HTM_L1S": "#257de0", "OVF1_L1S": "#ec4647"}
-LEGEND_NAMES = {"HTM": "HTM (requester-wins)", "RS": "RS (requester-stalls)", "CHATS": "CHATS",
-                "PCL": "PCL (per-cluster locks)", "SGL": "SGL (single global lock)",
-                "GL": "GL (lock via HTM fallback)"}
 TEXT_COLOR = "#222222"
 GRID_COLOR = "#e3e3e3"
 FIGURE_WIDTH = 6.5  # inches
@@ -129,7 +128,7 @@ def label_bars(ax, skip=lambda x, mean: False):
 
 
 def legend_handles(configs):
-    return [Patch(facecolor=COLORS[config], edgecolor="none", label=LEGEND_NAMES.get(config, config))
+    return [Patch(facecolor=COLORS[config], edgecolor="none", label=DESIGN_NAMES.get(config, config))
             for config in configs]
 
 
@@ -208,7 +207,7 @@ def plot_kmeans_h_scaling():
         scaling_ax.errorbar(cores, means, yerr=[below, above], color=COLORS[config], marker=markers[config],
                             ms=6.5, lw=0 if config == "SGL" else 1.5,  # SGL markers only
                             mec="white", mew=0.5, elinewidth=0.8, capsize=2,
-                            ecolor=TEXT_COLOR, label=LEGEND_NAMES[config].split(" (")[0])
+                            ecolor=TEXT_COLOR, label=config if config in ("SGL", "PCL") else DESIGN_NAMES[config])
     scaling_ax.set_xscale("log", base=2)
     scaling_ax.set_xticks(core_counts)
     scaling_ax.set_xticklabels(core_counts)
@@ -216,11 +215,11 @@ def plot_kmeans_h_scaling():
     scaling_ax.set_yscale("log", base=2)
     scaling_ax.set_yticks([1, 2, 4, 8, 16, 32])
     scaling_ax.set_yticklabels([1, 2, 4, 8, 16, 32])
-    scaling_ax.set_ylim(1, 90)
+    scaling_ax.set_ylim(1, 1000)
     scaling_ax.set_xlabel("Cores")
     scaling_ax.set_ylabel("Simulated time (ms)")
     scaling_ax.set_title("(a) kmeans-h, medium input", fontsize=9, loc="left")
-    scaling_ax.legend(frameon=False, loc="upper center", ncol=3, fontsize=8, columnspacing=1.0, handlelength=1.6)
+    scaling_ax.legend(frameon=False, loc="upper left", ncol=1, fontsize=7, handlelength=1.6, borderaxespad=0.2)
 
     # (b) cycle breakdown
     configs = ["HTM", "RS", "CHATS"]
@@ -238,7 +237,7 @@ def plot_kmeans_h_scaling():
                                   fontsize=8, color="white" if color in DARK_SEGMENT_COLORS else TEXT_COLOR)
             left += percent
     breakdown_ax.set_yticks(range(3))
-    breakdown_ax.set_yticklabels(configs)
+    breakdown_ax.set_yticklabels([DESIGN_NAMES[config].replace(" (", "\n(") for config in configs], fontsize=8)
     breakdown_ax.invert_yaxis()
     breakdown_ax.set_xlim(0, 100)
     breakdown_ax.set_xlabel("Share of cycles, 16 cores (%, seed 0)")
@@ -250,7 +249,7 @@ def plot_kmeans_h_scaling():
     fig.legend(handles=[Patch(color=color, label=label) for _, label, color in CYCLE_BREAKDOWN],
                loc="lower center", bbox_to_anchor=(0.5, 0.075), ncol=6, frameon=False, fontsize=8,
                handlelength=1.2, columnspacing=1.0)
-    add_title(fig, "Baseline HTM collapses past 8 cores on kmeans-h as fallback-lock wait overtakes useful work")
+    add_title(fig, "Baseline HTM (requester-wins) collapses past 8 cores on kmeans-h as fallback-lock wait overtakes useful work")
     fig.text(0.01, 0.005, "PCL and SGL are omitted from (b): the breakdown cannot see time spent spinning on their locks.\n"
              "Whiskers in (a): min–max over seeds; SGL has runs at 1 and 16 cores only.", fontsize=7, va="bottom", ha="left")
     fig.tight_layout(rect=(0, 0.15, 1, 1))
@@ -259,7 +258,6 @@ def plot_kmeans_h_scaling():
 
 def plot_chats_on_vacation():
     configs = ["HTM", "RS", "CHATS", "CHATS_NOPRIO", "CHATS_R6", "CHATS_NOFWD"]
-    two_line_names = {"CHATS_NOPRIO": "CHATS_\nNOPRIO", "CHATS_R6": "CHATS_\nR6", "CHATS_NOFWD": "CHATS_\nNOFWD"}
     benches = ["vacation-l", "vacation-h"]
     fig, ax = plt.subplots(figsize=(FIGURE_WIDTH, 3.5))
     bar_width = 0.8
@@ -285,11 +283,8 @@ def plot_chats_on_vacation():
                 draw_bar(ax, x, stats, COLORS[config], bar_width * 0.85,
                          hatch=HATCH if config == "CHATS_NOFWD" else None)
                 ax.text(x, stats[2] + 0.06, f"{stats[0]:.2f}", ha="center", va="bottom", fontsize=7)
-                # align "n="
-                name = two_line_names.get(config, config)
-                padding = "\n" if "\n" not in name else ""
                 tick_positions.append(x)
-                tick_labels.append(f"{name}\n{padding}n={stats[3]}")
+                tick_labels.append(f"n={stats[3]}")
             x += bar_width
         group_centers.append((group_start + x - bar_width) / 2)
         x += 0.8
@@ -297,14 +292,18 @@ def plot_chats_on_vacation():
     ax.set_xticklabels(tick_labels, fontsize=7)
     ax.tick_params(axis="x", length=0)
     for center, bench in zip(group_centers, benches):
-        ax.text(center, -0.30, bench + " (medium, 8 cores)", transform=ax.get_xaxis_transform(),
+        ax.text(center, -0.16, bench + " (medium, 8 cores)", transform=ax.get_xaxis_transform(),
                 ha="center", fontsize=9)
     ax.set_ylabel("Simulated time (ms)")
     ax.set_ylim(0, ax.get_ylim()[1] * 1.08)
-    add_title(fig, "Disabling forwarding (CHATS_NOFWD) eliminates CHATS's slowdown on vacation-l")
-    fig.text(0.01, 0.005, "Hatched: CHATS_NOFWD, single run, recorded with the visualizer on (vacation-l only).\n"
+    add_title(fig, "Turning off forwarding removes the HTM (forwarding) slowdown on vacation-l")
+    fig.legend(handles=[Patch(facecolor=COLORS[config], edgecolor=TEXT_COLOR if config == "CHATS_NOFWD" else "none",
+                              hatch=HATCH if config == "CHATS_NOFWD" else None, label=DESIGN_NAMES.get(config, config))
+                        for config in configs],
+               loc="lower center", bbox_to_anchor=(0.5, 0.075), ncol=2, frameon=False, fontsize=8, handlelength=1.2)
+    fig.text(0.01, 0.005, "Hatched: HTM (forwarding, fwd off), single run, recorded with the visualizer on (vacation-l only).\n"
              "Bars: mean over seeds; whiskers: min–max; n = number of seeds.", fontsize=7, va="bottom")
-    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    fig.tight_layout(rect=(0, 0.23, 1, 1))
     save_figure(fig, "fig3_chats_vacation")
 
 
@@ -339,8 +338,8 @@ def read_timeline(trace_path):
 
 def plot_chats_timeline():
     fig, timeline_axes = plt.subplots(2, 1, figsize=(FIGURE_WIDTH, 4.4), sharex=True)
-    traces = [("CHATS (R_try=6): visualizer run", VISUALIZER_DIR / "vis_chats_Rtry6.txt"),
-              ("CHATS_NOFWD: visualizer run", VISUALIZER_DIR / "vis_chats_nofwd.txt")]
+    traces = [(DESIGN_NAMES["CHATS_R6"] + ": visualizer run", VISUALIZER_DIR / "vis_chats_Rtry6.txt"),
+              (DESIGN_NAMES["CHATS_NOFWD"] + ": visualizer run", VISUALIZER_DIR / "vis_chats_nofwd.txt")]
     for ax, (label, trace_path) in zip(timeline_axes, traces):
         runs, end_cycle = read_timeline(trace_path)
         for cpu, cpu_runs in enumerate(runs):
@@ -405,9 +404,7 @@ def plot_capacity_aborts():
     kmeans_ax.set_xticklabels(["8 cores", "16 cores"])
     kmeans_ax.set_ylabel("Simulated time (ms)")
     kmeans_ax.set_title("(a) kmeans-h, medium", fontsize=9, loc="left")
-    kmeans_ax.legend(handles=[Patch(color=COLORS[config], label=config) for config in configs],
-                     frameon=False, loc="upper left", ncol=3, fontsize=8, columnspacing=1.0, handlelength=1.2)
-    kmeans_ax.set_ylim(0, kmeans_ax.get_ylim()[1] * 1.3)
+    kmeans_ax.set_ylim(0, kmeans_ax.get_ylim()[1] * 1.1)
 
     # (b) vacation
     vacation_configs = ["HTM", "OVF1", "HTM_L1S", "OVF1_L1S"]
@@ -432,14 +429,14 @@ def plot_capacity_aborts():
     vacation_ax.set_xticklabels(["vacation-l", "vacation-h"])
     vacation_ax.set_ylabel("Simulated time (ms)")
     vacation_ax.set_title("(b) vacation, medium, 16 cores", fontsize=9, loc="left")
-    vacation_ax.set_ylim(0, vacation_ax.get_ylim()[1] * 1.7)
-    handles = [Patch(facecolor=COLORS[config], edgecolor=TEXT_COLOR if config.endswith("L1S") else "none",
-                     hatch=HATCH if config.endswith("L1S") else None, label=config)
-               for config in vacation_configs]
-    vacation_ax.legend(handles=handles, frameon=False, loc="upper left", ncol=2, fontsize=8)
-    add_title(fig, "Capacity aborts stay near zero even at 128 KiB L1, while OVF1 reproducibly slows kmeans-h by 10–12% at 8 cores")
+    vacation_ax.set_ylim(0, vacation_ax.get_ylim()[1] * 1.15)
+    handles = [Patch(facecolor=COLORS[config], label=DESIGN_NAMES[config]) for config in configs]
+    handles.append(Patch(facecolor="white", edgecolor=TEXT_COLOR, hatch=HATCH, label="128 KiB L1 (10× smaller)"))
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.06), ncol=2, frameon=False, fontsize=8,
+               handlelength=1.2)
+    add_title(fig, "Capacity aborts stay near zero even at 128 KiB L1, while overflow tracking reproducibly slows kmeans-h by 10–12% at 8 cores")
     fig.text(0.01, 0.005, "Whiskers: min–max over seeds (single-seed bars have none). cap = aborts_capacity of the seed-0 run.", fontsize=7)
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.tight_layout(rect=(0, 0.2, 1, 1))
     save_figure(fig, "fig5_capacity")
 
 
@@ -465,12 +462,12 @@ def plot_problem_size():
         ax.set_ylim(0, ax.get_ylim()[1] * 1.1)
         label_bars(ax, skip=lambda x, mean: mean < 1.5)
     axes[0].set_ylabel("Speedup over sequential (×)\n(same input size)")
-    handles = [Patch(facecolor=COLORS[config], label=config) for config in configs] + \
+    handles = [Patch(facecolor=COLORS[config], label=DESIGN_NAMES.get(config, config)) for config in configs] + \
               [Patch(facecolor="white", edgecolor=TEXT_COLOR, hatch=HATCH, label="small input"),
                Line2D([], [], color="black", ls="--", label="SEQ = 1.0×")]
-    fig.legend(handles=handles, loc="lower center", ncol=6, frameon=False, fontsize=8, handlelength=1.4)
-    add_title(fig, "Small kmeans-h breaks RS (50% aborted, likely from higher arrival rates), while CHATS forwarding still scales to about 8×")
-    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=8, handlelength=1.4)
+    add_title(fig, "Small kmeans-h breaks HTM (requester-stalls) (50% aborted, likely from higher arrival rates), while HTM (forwarding) still scales to about 8×")
+    fig.tight_layout(rect=(0, 0.13, 1, 1))
     save_figure(fig, "fig6_problem_size")
 
 

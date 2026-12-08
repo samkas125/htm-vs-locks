@@ -16,13 +16,13 @@ from pathlib import Path
 TRACE_DIR = Path(__file__).resolve().parent.parent / "data" / "visualizer"
 
 TRACES = [
-    ("vis_chats.txt", "CHATS, vacation-l, 8 cores, seed 0"),
-    ("vis_chats_nofwd.txt", "CHATS no forwarding, vacation-l, 8 cores"),
-    ("vis_chats_no_prio.txt", "CHATS no priority, vacation-l, 8 cores"),
-    ("vis_chats_Rtry6.txt", "CHATS 6 retries, vacation-l, 8 cores"),
-    ("vis_chats_vach.txt", "CHATS, vacation-h, 8 cores"),
-    ("vis_chats_vacl16_s0.txt", "CHATS, vacation-l, 16 cores, seed 0"),
-    ("vis_chats_vacl16_s1.txt", "CHATS, vacation-l, 16 cores, seed 1"),
+    ("vis_chats.txt", "HTM (forwarding), vacation-l, 8 cores, seed 0"),
+    ("vis_chats_nofwd.txt", "HTM (forwarding, fwd off), vacation-l, 8 cores"),
+    ("vis_chats_no_prio.txt", "HTM (forwarding, no priority), vacation-l, 8 cores"),
+    ("vis_chats_Rtry6.txt", "HTM (forwarding, 6 retries), vacation-l, 8 cores"),
+    ("vis_chats_vach.txt", "HTM (forwarding), vacation-h, 8 cores"),
+    ("vis_chats_vacl16_s0.txt", "HTM (forwarding), vacation-l, 16 cores, seed 0"),
+    ("vis_chats_vacl16_s1.txt", "HTM (forwarding), vacation-l, 16 cores, seed 1"),
 ]
 
 LONG_INTERVAL_CYCLES = 100000

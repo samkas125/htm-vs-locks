@@ -134,25 +134,25 @@ DESIGNS = {
     "GL": {htm_disable_speculation: True},   # always fallback lock
 
     # conflict resolution
-    "HTM": {},
-    "RS": RS,
-    "CHATS": CHATS,
+    "HTM": {},   # HTM (requester-wins)
+    "RS": RS,   # HTM (requester-stalls)
+    "CHATS": CHATS,   # HTM (forwarding)
 
-    # CHATS ablations
-    "CHATS_NOFWD": {
+    # HTM (forwarding) ablations
+    "CHATS_NOFWD": {   # HTM (forwarding, fwd off)
         htm_conflict_resolution: "requester_loses",
         htm_max_retries: 32,
         htm_allow_early_value_forwarding: False,
         htm_prio_mechanism: "numeric",
     },
-    "CHATS_R6": {**CHATS, htm_max_retries: 6},
-    "CHATS_NOPRIO": {**CHATS, htm_prio_mechanism: "no_prio"},
+    "CHATS_R6": {**CHATS, htm_max_retries: 6},   # HTM (forwarding, 6 retries)
+    "CHATS_NOPRIO": {**CHATS, htm_prio_mechanism: "no_prio"},   # HTM (forwarding, no priority)
 
     # read-set capacity
-    "STRICT": {htm_allow_read_set_l0_cache_evictions: False},
-    "OVF1": OVF1,
-    "HTM_L1S": SMALL_L1,
-    "OVF1_L1S": {**OVF1, **SMALL_L1},
+    "STRICT": {htm_allow_read_set_l0_cache_evictions: False},   # HTM (strict tracking)
+    "OVF1": OVF1,   # HTM (overflow tracking)
+    "HTM_L1S": SMALL_L1,   # HTM (requester-wins), 128 KiB L1
+    "OVF1_L1S": {**OVF1, **SMALL_L1},   # HTM (overflow tracking), 128 KiB L1
     "OVERFLOW": {**OVF1, htm_allow_read_set_l2_cache_evictions: True},   # crashes gem5
 
     # versioning (all crash gem5)

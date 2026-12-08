@@ -17,6 +17,8 @@ import re
 import sys
 from collections import Counter, defaultdict
 
+from names import DESIGN_NAMES
+
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO_DIR = os.path.dirname(PROJECT_DIR)
 RESULTS_DIR = sys.argv[1] if len(sys.argv) > 1 else f"{REPO_DIR}/results"
@@ -403,7 +405,7 @@ TABLE_D_DESIGN_ORDER = (["GL", "HTM", "SGL", "SEQ", "PCL", "RS", "CHATS", "CHATS
                          "CHATS_NOPRIO", "CHATS_R6", "STRICT", "OVF1", "HTM_L1S", "OVF1_L1S"]
                         + BROKEN_DESIGNS)
 
-DESIGN_TABLE_HEADER = ["design", "status", "options set explicitly in CFG entry", "binary suffix",
+DESIGN_TABLE_HEADER = ["design", "name in report", "status", "options set explicitly in CFG entry", "binary suffix",
                        "differs from", "description"]
 
 
@@ -461,7 +463,7 @@ def build_design_rows(designs, expected_designs, dropped_designs, validate_basel
             changes += [f"{name} not set" for name in parent_options if name not in options]
             differs_from = PARENT_DESIGN[design] + ": " + "; ".join(changes)
 
-        rows.append([design, status, options_text,
+        rows.append([design, DESIGN_NAMES.get(design, ""), status, options_text,
                      options.get("htm_binary_suffix", baseline_suffix), differs_from, description])
     return rows
 
