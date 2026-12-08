@@ -19,7 +19,7 @@ Environment variables:
 Example, inside the artifact's Docker container:
     cd /gem5/gem5_path/scripts/run-scripts
     CONFIGS=HTM,CHATS BENCHES=kmeans-h NCPUS=1,8,16 \\
-        python3 gem5_gen_scripts.py --config-file /gem5/results/configs/config.study.py --enqueue
+        python3 gem5_gen_scripts.py --config-file /gem5/study/configs/config.study.py --enqueue
 
 gem5 cache names: L0 is the L1 data cache, L1 is the private L2.
 """

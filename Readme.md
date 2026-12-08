@@ -1,3 +1,6 @@
+> 15-418 project "When Does HTM Beat Locks?": our code and data are in [`study/`](study/).
+> The rest of this README is the original CHATS artifact's.
+
 # CHATS Artifact instructions
 In this document we explain how to install and deploy containers for MICRO submission 521 Chaining Transactions for Effective Concurrency Management in Hardware Transactional Memory. This application contains the gem5 simulator used for the experiments, a linux image with the benchmark binaries and inputs, scripts prepared to reproduce the results and to analyze the data.
 

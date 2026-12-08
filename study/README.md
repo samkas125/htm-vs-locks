@@ -1,8 +1,12 @@
 # When Does HTM Beat Locks?
 
-15-418 final project. Compares hardware transactional memory (HTM) designs with
-lock-based versions of STAMP `kmeans` and `vacation`, simulated with the CHATS
-gem5 artifact this repo is forked from.
+15-418 final project by Samatva Kasat and Pritha Tiwari. Compares hardware
+transactional memory (HTM) designs with lock-based versions of STAMP `kmeans`
+and `vacation`, simulated in gem5.
+
+Only this `study/` folder is ours. The rest of the repo is the CHATS artifact
+(https://github.com/nikiitin/MICRO24-521, commit `18ac4e3`), unchanged: we did
+not modify gem5, the coherence protocol or the artifact's scripts.
 
 ## Layout
 
@@ -20,7 +24,8 @@ gem5 artifact this repo is forked from.
 
 ## Running
 
-Simulations use the artifact's Docker setup. Inside the container:
+Simulations use the artifact's Docker setup, at commit `18ac4e3`. Inside the
+container:
 
 ```
 cd /gem5/gem5_path/scripts/run-scripts
@@ -30,6 +35,9 @@ CONFIGS=HTM,CHATS BENCHES=kmeans-h NCPUS=1,8,16 \
 
 See the docstring of `config.study.py` for all settings. Runs go to the
 repo's `results/`.
+
+The SGL, SEQ and PCL designs need lock binaries that are not in this repo.
+Build them and add them to a copy of the disk image as in `stamp-pcl/BUILD.md`.
 
 Analysis, from this folder:
 
